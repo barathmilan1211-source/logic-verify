@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Meghívó Ellenőrzése</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+#video {
+    width: 300px;
+    height: 300px;
+    border: 3px solid #4caf50;
+    border-radius: 10px;
+}
+input {
+    padding: 10px;
+    margin: 10px;
+    font-size: 18px;
+    border-radius: 8px;
+}
+button {
+    padding: 10px 20px;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #4caf50;
+    color: #fff;
+    border: none;
+}
+#result {
+    margin-top: 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+</style>
+<script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+
+<h1>🎉 Meghívó hitelesítése</h1>
+<p>Olvasd be a QR-kódot:</p>
+
+<div id="qr-reader" style="width:300px; margin:auto;"></div>
+
+<h2 id="nameDisplay"></h2>
+
+<div id="pinSection" style="display:none;">
+    <p>Add meg a PIN kódot:</p>
+    <input type="password" id="pin" placeholder="PIN kód...">
+    <br>
+    <button onclick="checkPIN()">Ellenőrzés</button>
+</div>
+
+<p id="result"></p>
+
+<script>
+// Itt vannak az ID → Név → PIN adatok
+const DATA = {
+    "LOGIC-001": { name: "Milán", pin: "5829" },
+    "LOGIC-002": { name: "Bence", pin: "1234" },
+    "LOGIC-003": { name: "László", pin: "9876" }
+};
+
+let currentID = null;
+
+// QR-kód olvasó indítása
+function onScanSuccess(decodedText) {
+    try {
+        // QR-ben JSON van: {"id":"LOGIC-001"}
+        const data = JSON.parse(decodedText);
+        const id = data.id;
+
+        if (DATA[id]) {
+            currentID = id;
+            document.getElementById("nameDisplay").innerHTML = 
+                "Meghívó tulajdonosa: <b>" + DATA[id].name + "</b>";
+            document.getElementById("pinSection").style.display = "block";
+        } else {
+            document.getElementById("nameDisplay").innerHTML = 
+                "❌ Ismeretlen vagy hamis QR-kód!";
+        }
+
+    } catch (e) {
+        document.getElementById("nameDisplay").innerHTML = 
+            "❌ Hibás QR-kód formátum!";
+    }
+}
+
+let html5QrcodeScanner = new Html5QrcodeScanner(
+    "qr-reader", { fps: 10, qrbox: 250 });
+html5QrcodeScanner.render(onScanSuccess);
+
+// PIN ellenőrzés
+function checkPIN() {
+    const pinInput = document.getElementById("pin").value;
+
+    if (!currentID) {
+        document.getElementById("result").innerHTML = "❌ Nincs kiválasztva meghívó!";
+        return;
+    }
+
+    if (pinInput === DATA[currentID].pin) {
+        document.getElementById("result").innerHTML = 
+            "✔ <span style='color:#4caf50;'>Eredeti meghívó! Beléphetsz 🎉</span>";
+    } else {
+        document.getElementById("result").innerHTML = 
+            "❌ <span style='color:red;'>Hibás PIN! Hamis vagy téves meghívó.</span>";
+    }
+}
+</script>
+
+</body>
+</html>
